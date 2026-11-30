@@ -301,13 +301,16 @@ class ReportsModels extends Model {
             $ttPagoIntereses    += $dia->INTERES;
         }
         $ttCuotaCobrada     = $ttPagoCapital + $ttPagoIntereses;
-        
+
         //$ttPagoIntereses =  $ttPagoIntereses - $GastosOperativos;
         $ttUtilidadNeta = $ttPagoIntereses - $GastosOperativos ;
-        
+
+        // Cobrador: su Recuperación es solo el capital que él mismo registró (no lo que otro cobró en su zona)
+        $Capital = ($role == 2) ? self::CapitalRecuperadoUsuario(Auth::id(), $Opt, $D1, $D2) : $ttPagoCapital;
+
         $array_dashboard = [
             "INGRESO"           => $ttCuotaCobrada,
-            "CAPITAL"           => $ttPagoCapital,
+            "CAPITAL"           => $Capital,
             "INTERESES"         => $ttPagoIntereses,
             "UTIL_NETA"         => $ttUtilidadNeta,
             "SALDOS_CARTERA"    => $Saldos_Cartera,
@@ -638,6 +641,21 @@ class ReportsModels extends Model {
         return $array_merge;
     }
 
+    /**
+     * Capital recuperado por un usuario: abonos activos que él registró (registrado_por)
+     * en la zona y rango indicados. Se usa para la "Recuperación" del cobrador.
+     */
+    public static function CapitalRecuperadoUsuario($IdUsuario, $Zona, $D1, $D2)
+    {
+        return (float) Pagos::whereBetween('FECHA_ABONO', [$D1, $D2])
+            ->where('activo', 1)
+            ->where('registrado_por', $IdUsuario)
+            ->when($Zona > -1, function ($query) use ($Zona) {
+                $query->where('id_zona', $Zona);
+            })
+            ->sum('CAPITAL');
+    }
+
     public static function getMetricasHistory($Zona, $Fecha)
     {
         $D1     = date('Y-m-01', strtotime($Fecha)). ' 00:00:00';
@@ -682,6 +700,11 @@ class ReportsModels extends Model {
 
         if ($Metricas) {
             $array_dashboard = array_merge($array_dashboard, $Metricas);
+        }
+
+        // Cobrador: la foto histórica guarda el capital de toda la zona; se reemplaza por lo que él registró
+        if (Auth::User()->id_rol == 2) {
+            $array_dashboard["CAPITAL"] = self::CapitalRecuperadoUsuario(Auth::id(), $Zona, $D1, $D2);
         }
 
         $array_dashboard["label"]       = $vLabel;
