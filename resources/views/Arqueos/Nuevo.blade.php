@@ -15,9 +15,14 @@
           <div class="col-12">
             <!-- /.card -->
             <small class="badge badge-info mb-2"><i class="fas fa-donate"></i> #: <span id="id_moneda">{{$Arqueo->id_arqueo}}</span></small>
+            @if ($Arqueo->EsConsulta())
+              <div class="alert alert-secondary py-2" role="status">
+                <i class="fas fa-lock"></i> Arqueo histórico (por zona): solo de consulta. Los arqueos nuevos se registran por usuario.
+              </div>
+            @endif
             <div class="card">
               <div class="card-header" >
-              <h3 class="card-title">{{strtoupper ( $Arqueo->getZona->nombre_zona ) }} / {{strtoupper ( (empty($Arqueo->getZona->UsuarioCobrador->nombre)) ? 'N/D' : $Arqueo->getZona->UsuarioCobrador->nombre ) }}</h3>
+              <h3 class="card-title">{{ strtoupper($Arqueo->NombreUsuario()) }}</h3>
                 <div class="card-tools">
                   <div class="input-group" id="dt-arqueo" data-target-input="nearest">
                     <div class="input-group-append" data-target="#dt-arqueo" data-toggle="datetimepicker">

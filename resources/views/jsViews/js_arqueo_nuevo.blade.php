@@ -14,10 +14,14 @@
 
     $('.select2').select2()
 
+    // Arqueos históricos (por zona, sin usuario): solo de consulta
+    var SoloConsulta = {{ $Arqueo->EsConsulta() ? 'true' : 'false' }};
+
     $(document).ready(function () {
 
         InitTable();
-        $('#dt-arqueo,#dtAbono').datetimepicker({
+        // En consulta no se inicializa el selector de fecha del arqueo: se deja la fecha guardada
+        $(SoloConsulta ? '#dtAbono' : '#dt-arqueo,#dtAbono').datetimepicker({
             format: 'DD/MM/YYYY',
             defaultDate: new Date()
         });
@@ -284,7 +288,15 @@
             $('#custom-content-below-tab .nav-item').show();
         });
 
-        
+        // Solo consulta: sin edición de denominaciones, montos, comentario ni movimientos
+        // (el servidor también rechaza cualquier cambio a estos arqueos)
+        if (SoloConsulta) {
+            $('#tbl_moneda_nio, #tbl_moneda_usd').off('click');
+            $('#bt_save_arqueo, #btn_add_recuperacion, #btn_dep_transfer, #btn_dep_cliente').hide();
+            $('.content-wrapper .card-body').find('input, textarea, select').prop('disabled', true);
+            $('#dtIni').prop('disabled', true);
+        }
+
 
         
     })

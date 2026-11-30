@@ -42,6 +42,43 @@ class Arqueo extends Model {
         return $this->hasOne(Usuario::class, 'id','created_by');
     }
 
+    // Usuario dueño del arqueo (quien recibió el dinero)
+    public function getUsuario()
+    {
+        return $this->hasOne(Usuario::class, 'id','id_usuario');
+    }
+
+    // Arqueos anteriores al cambio (sin id_usuario): históricos, solo de consulta
+    public function EsConsulta()
+    {
+        return empty($this->id_usuario);
+    }
+
+    // Nombre del usuario del arqueo; los arqueos viejos sin id_usuario usan el cobrador de la zona
+    public function NombreUsuario()
+    {
+        $nombre = $this->getUsuario->nombre ?? ($this->getZona->UsuarioCobrador->nombre ?? null);
+        return empty($nombre) ? 'N/D' : $nombre;
+    }
+
+    // Usuarios a los que se les puede abrir un arqueo (todos los activos menos promotores)
+    public static function UsuariosArqueo()
+    {
+        return Usuario::with('RolName')->where('activo', 'S')->whereIn('id_rol', [1, 2, 3, 5])
+            ->orderBy('nombre')->get();
+    }
+
+    /**
+     * SISTEMA (capital + interés) del arqueo: abonos activos que registró el usuario del arqueo
+     * en la fecha indicada, en cualquier zona.
+     */
+    public static function CobradoArqueo(Arqueo $Arqueo, $Fecha)
+    {
+        return (float) Pagos::whereDate('FECHA_ABONO', '=', $Fecha)
+            ->where('registrado_por', $Arqueo->id_usuario)
+            ->sum(\DB::raw('CAPITAL + INTERES'));
+    }
+
     public static function UpdateArqueo(Request $request)
     {
         if ($request->ajax()) {
@@ -129,7 +166,7 @@ class Arqueo extends Model {
         $ttSistema = $Arqueo->Sistema;
         $Desembolso = $Arqueo->Desembolso;
         $Tranferencia = $Arqueo->Transferencia;
-        $name_user_arqueo = (empty($Arqueo->getZona->UsuarioCobrador->nombre)) ? 'N/D' : $Arqueo->getZona->UsuarioCobrador->nombre;
+        $name_user_arqueo = $Arqueo->NombreUsuario();
         $name_user_creator = (empty($Arqueo->getUser->nombre)) ? 'N/D' : $Arqueo->getUser->nombre  ;
     
         // ========== DEFINICIÓN DE ESTILOS ==========
@@ -195,10 +232,10 @@ class Arqueo extends Model {
         $sheet->setCellValue('A1', "CREDINSTANTE ARQUEO DE CAJA " . strtoupper(\Date::parse($Arqueo->fecha_arqueo)->format('d F')));
 
         // ========== INFORMACIÓN DE ZONA Y ENCABEZADOS ==========
-        $sheet->setCellValue('A5', 'ZONA/RUTA')
+        $sheet->setCellValue('A5', 'USUARIO')
                 ->setCellValue('B5', 'SISTEMA')
                 ->setCellValue('C5', number_format($ttSistema, 0, '.', ''))
-                ->setCellValue('A6', 'ARQ #' . $Arqueo->id_arqueo . ' ' . strtoupper($Arqueo->getZona->nombre_zona) . ' / ' . strtoupper($name_user_arqueo))
+                ->setCellValue('A6', 'ARQ #' . $Arqueo->id_arqueo . ' ' . strtoupper($name_user_arqueo))
                 ->setCellValue('B6', 'DENOMINACION')
                 ->setCellValue('C6', 'CANTIDAD')
                 ->setCellValue('D6', 'TOTAL');
@@ -449,27 +486,25 @@ class Arqueo extends Model {
     {
         $dtIni    = $request->input('dtIni').' 00:00:00';
         $dtEnd    = $request->input('dtEnd').' 23:59:59';
-        $IdZna    = $request->input('IdZna');
+        $IdUsr    = $request->input('IdUsr');
 
         $Obj =  Arqueo::whereBetween('fecha_arqueo', [$dtIni, $dtEnd])->Where('activo',1);
 
-        if ($IdZna > 0) {
-            $Obj->Where('id_zona',$IdZna);
+        if ($IdUsr > 0) {
+            $Obj->Where('id_usuario',$IdUsr);
         }
 
         $Arqueos = $Obj->get();
 
         $array_arqueos = array();
-        
-        foreach ($Arqueos as $key => $a) {  
 
-            $name_user_arqueo = (empty($a->getZona->UsuarioCobrador->nombre)) ? 'N/D' : $a->getZona->UsuarioCobrador->nombre ;
+        foreach ($Arqueos as $key => $a) {
 
             $array_arqueos[$key] = [
                 "Id"                        => $a->id_arqueo,
+                "Consulta"                  => $a->EsConsulta(),
                 "Fecha_Cuota"               => \Date::parse($a->fecha_arqueo)->format('d-m-Y') ,
-                "Zona"                      => $a->getZona->nombre_zona ?? 'N/D',
-                "Nombre"                    => strtoupper($name_user_arqueo),
+                "Nombre"                    => strtoupper($a->NombreUsuario()),
                 "cuota_cobrada"             => $a->deposito_dia,
                 "deposito_tranferencia"     => $a->deposito_tranferencia,
                 "gasto_operacion"           => $a->gasto_operacion,
@@ -482,10 +517,13 @@ class Arqueo extends Model {
         return $array_arqueos;
     }
 
-    public static function InitArqueo($IdZona)
+    public static function InitArqueo($IdUsuario)
     {
         try {
-            
+            // El arqueo es del usuario; id_zona se guarda con la zona del usuario por compatibilidad
+            $Usuario = Usuario::findOrFail($IdUsuario);
+            $IdZona  = $Usuario->id_zona;
+
 
             $MONEDA_NIO = [1000.00,500.00,200.00,100.00,50.00,20.00,10.00,5.00,1.00,0.50,0.25];
             $MONEDA_USD = [100.00,50.00,20.00,10.00,5.00,2.00,1.00];
@@ -498,7 +536,8 @@ class Arqueo extends Model {
             $datos_a_insertar = [
                 'fecha_arqueo'              => date('Y-m-d'),
                 'id_zona'                   => $IdZona,
-                'tc'                        => 36.00,
+                'id_usuario'                => $Usuario->id,
+                'tc'                      => 36.00,
                 'deposito_dia'              => 0.00,
                 'deposito_tranferencia'     => 0.00,
                 'gasto_operacion'           => 0.00,
@@ -549,16 +588,13 @@ class Arqueo extends Model {
     public static function Cobrado($ID)
     {
         $Arqueo     = Arqueo::find($ID);
-        
-        $Fecha      = $Arqueo->fecha_arqueo;
-        $Zona       = $Arqueo->id_zona;
 
-        $CAPITAL    = Pagos::where('id_zona', $Zona)->whereDate('FECHA_ABONO', '=', $Fecha)->sum('CAPITAL');
-        $INTERES    = Pagos::where('id_zona', $Zona)->whereDate('FECHA_ABONO', '=', $Fecha)->sum('INTERES');
+        // Histórico: se muestra el SISTEMA que quedó guardado, no se recalcula
+        if ($Arqueo->EsConsulta()) {
+            return (float) $Arqueo->Sistema;
+        }
 
-        $Cobrado    = $CAPITAL + $INTERES;
-
-        return $Cobrado;
+        return self::CobradoArqueo($Arqueo, $Arqueo->fecha_arqueo);
 
     }
 
@@ -568,14 +604,12 @@ class Arqueo extends Model {
         $Fecha      = $request->input('Fecha');
 
         $Arqueo     = Arqueo::find($ID);
-        $Zona       = $Arqueo->id_zona;
 
-        $CAPITAL    = Pagos::where('id_zona', $Zona)->whereDate('FECHA_ABONO', '=', $Fecha)->sum('CAPITAL');
-        $INTERES    = Pagos::where('id_zona', $Zona)->whereDate('FECHA_ABONO', '=', $Fecha)->sum('INTERES');
+        if ($Arqueo->EsConsulta()) {
+            return (float) $Arqueo->Sistema;
+        }
 
-        $Cobrado    = $CAPITAL + $INTERES;
-
-        return $Cobrado;
+        return self::CobradoArqueo($Arqueo, $Fecha);
 
     }
     public static function RemoveArqueo(Request $request)

@@ -13,11 +13,11 @@
             InitTable();
         })
         $("#btn-add-arqueo").click(function(){
-            var Zona_Name   = $("#id_select_zona option:selected").text();  
+            var Usuario_Name   = $("#id_select_usuario option:selected").text();
             Swal.fire({
                 icon: "question",
-                title: "Quiere Aperturar un Arqueo para esta: " ,
-                text: Zona_Name,
+                title: "¿Aperturar un arqueo para este usuario?" ,
+                text: Usuario_Name,
                 inputAttributes: {
                     autocapitalize: "off"
                 },
@@ -25,12 +25,12 @@
                 confirmButtonText: "Aceptar",
                 showLoaderOnConfirm: true,
                 preConfirm: async (login) => {
-                    var Zona   = $("#id_select_zona option:selected").val();  
-                    Zona      = isValue(Zona,-1,true) 
+                    var Usuario   = $("#id_select_usuario option:selected").val();
+                    Usuario      = isValue(Usuario,-1,true)
 
-                    if (Zona > 0 ) {                        
+                    if (Usuario > 0 ) {
                         try {
-                            const githubUrl = `ArqueoInit/${Zona}`;
+                            const githubUrl = `ArqueoInit/${Usuario}`;
                             const response = await fetch(githubUrl);
                             if (!response.ok) {
                                 return Swal.showValidationMessage(`${JSON.stringify(await response.json())}`);
@@ -41,7 +41,7 @@
                         }
                             
                     } else {
-                        Swal.showValidationMessage(`Seleccione una Zona`);
+                        Swal.showValidationMessage(`Seleccione un usuario`);
                     }
 
                 },
@@ -65,13 +65,13 @@
 
     function InitTable() {
 
-        var slZna   = $("#id_select_zona option:selected").val();  
+        var slUsr   = $("#id_select_usuario option:selected").val();
         var dtEnd   = $("#dtEnd").val();
-        var dtIni   = $("#dtIni").val(); 
+        var dtIni   = $("#dtIni").val();
 
 
 
-        slZna      = isValue(slZna,-1,true) 
+        slUsr      = isValue(slUsr,-1,true)
         dtEnd      = isValue(dtEnd,'N/D',true) 
         dtIni      = isValue(dtIni,'N/D',true) 
 
@@ -114,7 +114,7 @@
                 "data": {                
                     dtIni   : dt_Ini_,
                     dtEnd   : dt_End_,
-                    IdZna   : slZna,
+                    IdUsr   : slUsr,
                     _token  : "{{ csrf_token() }}" 
                 }
             },
@@ -131,10 +131,7 @@
                     "title": "#",
                     "data": "Id"
                 },                 
-                {"title": "ZONA / NOMBRE ","data": "Zona", "render": function(data, type, row, meta) {
-                    
-                    return row.Zona + '/ ' + row.Nombre ;
-                }},
+                {"title": "USUARIO","data": "Nombre"},
                 {
                     "title": "FECHA ARQUEO",
                     "data": "Fecha_Cuota",
@@ -163,6 +160,18 @@
                     
                     
                     @if (in_array(Session::get('rol'), [1]))
+
+                    // Arqueos históricos (por zona): solo consultar y exportar
+                    if (row.Consulta) {
+                        return `<div class="card-tools text-center">
+                                <a href="ShowDetalles/`+ row.Id +`" class="btn btn-secondary" title="Consultar (histórico)">
+                                    <i class="far fa-eye"></i>
+                                </a>
+                                <a href="ExportArqueo/`+ row.Id +`" class="btn btn-primary">
+                                    <i class="far fa-file-excel"></i>
+                                </a>
+                            </div>`;
+                    }
 
                     var Bottones = `<div class="card-tools text-center">
                                 <a href="ShowDetalles/`+ row.Id +`" class="btn btn-success primary">

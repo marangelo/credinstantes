@@ -48,10 +48,10 @@
                   </div>
                   <div class="col-md-2">
                     <div class="form-group">
-                      <select class="form-control select2" style="width: 100%;" id="id_select_zona" name="IdZona">
-                          <option value="-1"  selected="selected">Zonas...</option>
-                          @foreach ($Zonas as $z)
-                          <option value="{{$z->id_zona}}"> {{strtoupper($z->nombre_zona) }}</option>
+                      <select class="form-control select2" style="width: 100%;" id="id_select_usuario" name="IdUsuario">
+                          <option value="-1"  selected="selected">Usuarios...</option>
+                          @foreach ($Usuarios as $u)
+                          <option value="{{ $u->id }}">{{ strtoupper($u->nombre) }} · {{ ucfirst(mb_strtolower($u->RolName->descripcion ?? '')) }}</option>
                           @endforeach
                       </select>
                       

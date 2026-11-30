@@ -2,6 +2,9 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Arqueo;
+use App\Models\ArqueoDesembolso;
+use App\Models\ArqueoTransferencia;
+use App\Models\ArqueoDeposito;
 use App\Models\Zonas;
 use App\Models\Clientes;
 use App\Models\BancoCuentas;
@@ -24,11 +27,27 @@ class ArqueosController extends Controller
         });
     }
 
+    /**
+     * Los arqueos anteriores al cambio a "por usuario" (sin id_usuario) son solo de consulta.
+     * Devuelve la respuesta de rechazo si el arqueo no se puede modificar; null si se puede.
+     */
+    private function soloConsulta($IdArqueo)
+    {
+        $Arqueo = Arqueo::find($IdArqueo);
+        if ($Arqueo && $Arqueo->EsConsulta()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Este arqueo es histórico y solo se puede consultar.'
+            ], 403);
+        }
+        return null;
+    }
+
     public function ShowHome()
     {         
         $Titulo      = "Arqueos";
-        $Zonas       = Zonas::getZonas(); 
-        return view('Arqueos.Home', compact('Titulo','Zonas'));
+        $Usuarios    = Arqueo::UsuariosArqueo();
+        return view('Arqueos.Home', compact('Titulo','Usuarios'));
     }
     public function ShowDetalles($ID)
     {         
@@ -46,9 +65,9 @@ class ArqueosController extends Controller
         $Cobrado    = Arqueo::AjaxCobrado($request);
         return response()->json($Cobrado);
     }
-    public function Init($Zona)
-    {         
-        $InitArqueo         = Arqueo::InitArqueo($Zona);
+    public function Init($IdUsuario)
+    {
+        $InitArqueo         = Arqueo::InitArqueo($IdUsuario);
         return response()->json($InitArqueo);
     }
     public function getDataArqueos(Request $request)
@@ -65,12 +84,16 @@ class ArqueosController extends Controller
     }
     public function UpdateRowArqueo(Request $request)
     {
+        if ($r = $this->soloConsulta($request->input('Arqueo'))) return $r;
+
         $response = Arqueo::UpdateRowArqueo($request);
         
         return response()->json($response);
     }
     public function UpdateArqueo(Request $request)
     {
+        if ($r = $this->soloConsulta($request->input('Arqueo'))) return $r;
+
         $response = Arqueo::UpdateArqueo($request);
         
         return response()->json($response);
@@ -81,6 +104,8 @@ class ArqueosController extends Controller
     }
     public function RemoveArqueo(Request $request)
     {
+        if ($r = $this->soloConsulta($request->input('Arqueo'))) return $r;
+
         $response = Arqueo::RemoveArqueo($request);
         return response()->json($response);
     }
@@ -92,11 +117,15 @@ class ArqueosController extends Controller
     }
     public function SaveDesembolso(Request $request)
     {
+        if ($r = $this->soloConsulta($request->input('Arqueo'))) return $r;
+
         $response = Arqueo::SaveDesembolso($request);
         return response()->json($response);
     }
     public function DownDesembolso(Request $request)
     {
+        if ($r = $this->soloConsulta(ArqueoDesembolso::where('id_desembolsos', $request->input('IdTransaccion'))->value('id_arqueo'))) return $r;
+
         $response = Arqueo::DownDesembolso($request);
         return response()->json($response);
     }
@@ -107,11 +136,15 @@ class ArqueosController extends Controller
     }
     public function SaveTransferencia(Request $request)
     {
+        if ($r = $this->soloConsulta($request->input('Arqueo'))) return $r;
+
         $response = Arqueo::SaveTransferencia($request);
         return response()->json($response);
     }
     public function DownTransferencia(Request $request)
     {
+        if ($r = $this->soloConsulta(ArqueoTransferencia::where('id_tranferencia', $request->input('IdTransaccion'))->value('id_arqueo'))) return $r;
+
         $response = Arqueo::DownTransferencia($request);
         return response()->json($response);
     }
@@ -122,11 +155,15 @@ class ArqueosController extends Controller
     }
     public function SaveDeposito(Request $request)
     {
+        if ($r = $this->soloConsulta($request->input('Arqueo'))) return $r;
+
         $response = Arqueo::SaveDeposito($request);
         return response()->json($response);
     }
     public function DownDeposito(Request $request)
     {
+        if ($r = $this->soloConsulta(ArqueoDeposito::where('id_deposito', $request->input('IdTransaccion'))->value('id_arqueo'))) return $r;
+
         $response = Arqueo::DownDeposito($request);
         return response()->json($response);
     }
