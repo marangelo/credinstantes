@@ -63,6 +63,35 @@
             </select>
           </div>
         @endif
+        @if ($esInactivos)
+          {{-- Rango por fecha en que el cliente quedó inactivo (último abono activo) --}}
+          <div class="cli-dates" role="group" aria-label="Filtrar por fecha de inactivación">
+            <label for="fltDesde" class="cli-sr-only">Inactivo desde</label>
+            <div class="input-group date cli-date" id="dt-flt-desde" data-target-input="nearest" title="Inactivo desde">
+              <input type="text" class="form-control datetimepicker-input" data-target="#dt-flt-desde" id="fltDesde"
+                     placeholder="Desde" autocomplete="off" value="{{ !empty($Desde) ? date('d/m/Y', strtotime($Desde)) : '' }}"/>
+              <div class="input-group-append" data-target="#dt-flt-desde" data-toggle="datetimepicker">
+                <span class="input-group-text" aria-hidden="true"><i class="fa fa-calendar"></i></span>
+              </div>
+            </div>
+            <label for="fltHasta" class="cli-sr-only">Inactivo hasta</label>
+            <div class="input-group date cli-date" id="dt-flt-hasta" data-target-input="nearest" title="Inactivo hasta">
+              <input type="text" class="form-control datetimepicker-input" data-target="#dt-flt-hasta" id="fltHasta"
+                     placeholder="Hasta" autocomplete="off" value="{{ !empty($Hasta) ? date('d/m/Y', strtotime($Hasta)) : '' }}"/>
+              <div class="input-group-append" data-target="#dt-flt-hasta" data-toggle="datetimepicker">
+                <span class="input-group-text" aria-hidden="true"><i class="fa fa-calendar"></i></span>
+              </div>
+            </div>
+            <button type="button" class="cli-btn cli-btn--primary" id="fltAplicar">
+              <i class="fas fa-filter" aria-hidden="true"></i> Filtrar
+            </button>
+            @if (!empty($Desde) || !empty($Hasta))
+              <button type="button" class="cli-btn cli-btn--ghost cli-btn--icon" id="fltLimpiar" aria-label="Quitar filtro de fechas" title="Quitar filtro de fechas">
+                <i class="fas fa-times" aria-hidden="true"></i>
+              </button>
+            @endif
+          </div>
+        @endif
         <div class="cli-export" id="cliExport"></div>
       </div>
 
@@ -83,7 +112,7 @@
       @endif
 
       <div class="cli-list">
-        <table id="tbl_clientes" class="table cli-table" width="100%">
+        <table id="tbl_clientes" class="table cli-table {{ $esInactivos ? 'cli-table--inact' : '' }}" width="100%">
           <thead>
             <tr>
               <th>Estado</th>
@@ -91,6 +120,9 @@
               <th>Teléfono</th>
               <th>Departamento</th>
               <th>Zona</th>
+              @if ($esInactivos)
+                <th>Inactivo desde</th>
+              @endif
               <th>Dirección</th>
               <th class="text-right">Saldo C$</th>
               @if ($verAcciones)
@@ -130,6 +162,15 @@
                 </td>
                 <td class="c-dept">{{ strtoupper($depto) }}</td>
                 <td class="c-zone">{{ strtoupper($zona) }}</td>
+                @if ($esInactivos)
+                  <td class="c-inact" data-order="{{ $c->fecha_inactivo }}">
+                    @if ($c->fecha_inactivo)
+                      <span class="cli-inact-label">Inactivo desde </span>{{ Date::parse($c->fecha_inactivo)->format('d M Y') }}
+                    @else
+                      —
+                    @endif
+                  </td>
+                @endif
                 <td class="c-addr">{{ strtoupper($c->direccion_domicilio) }}</td>
                 <td class="c-saldo text-right" data-order="{{ $saldo }}"><span class="cli-currency">C$</span>{{ number_format($saldo, 2) }}</td>
                 @if ($verAcciones)

@@ -108,7 +108,7 @@
 }
 .cli-search {
   position: relative;
-  flex: 1 1 18rem;
+  flex: 1 1 14rem;
   min-width: 0;
 }
 .cli-search > .fa-search {
@@ -121,6 +121,14 @@
 }
 .cli .cli-search .form-control { padding-left: 2.5rem; }
 .cli-zone { flex: 0 1 14rem; min-width: 10rem; }
+/* Inactivos: rango por fecha de inactivación */
+.cli-dates { display: flex; align-items: center; gap: 0.5rem; flex: 0 0 auto; }   /* no se encogen */
+.cli .cli-date { flex-wrap: nowrap; width: 13rem; }
+.cli .cli-date .input-group-text {
+  min-width: 44px; justify-content: center; cursor: pointer;
+  color: var(--cli-text-muted); background: var(--cli-surface-2); border-color: var(--cli-border-strong);
+}
+.cli-inact-label { display: none; }
 .cli-export:empty { display: none; }
 .cli-export .dt-buttons { display: flex; gap: 0.375rem; margin: 0; }
 .cli-export .dt-buttons .btn {
@@ -134,6 +142,8 @@
 }
 .cli-export .dt-buttons .btn:hover { color: var(--cli-text); background: var(--t-hover); }
 .cli-export .dt-buttons .btn.cli-export-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0 0.875rem; }
+/* DataTables envuelve ícono + texto en un <span>: el espacio entre ambos se da ahí */
+.cli-export .dt-buttons .btn.cli-export-btn > span { display: inline-flex; align-items: center; gap: 0.5rem; line-height: 1; }
 .cli-export .dt-buttons .dropdown-toggle::after { margin-left: 0.25rem; }
 
 /* Menú de "Exportar" (colección de DataTables) */
@@ -395,6 +405,18 @@
   .cli .cli-table td.c-actions { grid-area: actions; align-self: center; }
   .cli .cli-table td:empty     { display: none; }
 
+  /* Inactivos: la tarjeta suma una fila con la fecha en que quedó inactivo */
+  .cli .cli-table--inact tbody tr:not(.cli-group) {
+    grid-template-areas:
+      "name   saldo"
+      "zone   zone"
+      "inact  inact"
+      "addr   addr"
+      "phone  actions";
+  }
+  .cli .cli-table td.c-inact { grid-area: inact; font-size: 0.8125rem; color: var(--cli-text-muted); }
+  .cli .cli-table td.c-inact .cli-inact-label { display: inline; }
+
   .cli .cli-table tr.cli-group { display: block; }
   .cli .cli-table tr.cli-group td { display: block; padding: 0.75rem 0.25rem 0.5rem; }
   .cli .dataTables_empty { display: block; }
@@ -407,6 +429,8 @@
   /* Fila 1: buscador · Fila 2: zona + exportar (solo ícono) */
   .cli-search { flex: 1 1 100%; }
   .cli-zone { flex: 1 1 0; min-width: 0; }
+  .cli-dates { flex: 1 1 100%; }
+  .cli .cli-date { flex: 1 1 0; width: auto; min-width: 0; }
   .cli-export { flex: none; }
   .cli-export .cli-export-label { display: none; }
   .cli-export .dt-buttons .btn.cli-export-btn { width: 44px; padding: 0; justify-content: center; }
@@ -446,7 +470,7 @@
   }
   .cli .cli-table tbody tr:not(.cli-group):hover td { background: var(--t-hover); }
   .cli .cli-table td.c-addr { max-width: 18rem; color: var(--cli-text-muted); font-size: 0.875rem; }
-  .cli .cli-table td.c-dept, .cli .cli-table td.c-zone { color: var(--cli-text-muted); font-size: 0.875rem; white-space: nowrap; }
+  .cli .cli-table td.c-dept, .cli .cli-table td.c-zone, .cli .cli-table td.c-inact { color: var(--cli-text-muted); font-size: 0.875rem; white-space: nowrap; }
   .cli .cli-table tr.cli-group td { border-top: 0; }
   .cli .cli-table thead .sorting::before, .cli .cli-table thead .sorting_asc::before, .cli .cli-table thead .sorting_desc::before { display: none; }
   .cli-actions .cli-btn--ghost:not(.cli-btn--icon) { min-height: 36px; padding: 0 0.75rem; font-size: 0.875rem; }

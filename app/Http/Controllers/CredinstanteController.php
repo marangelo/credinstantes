@@ -103,16 +103,21 @@ class CredinstanteController extends Controller
         return view( $View, compact('Clientes','Municipios','DiasSemana','Zonas','Titulo','Promo'));
         
     }
-    public function getInactivos($id)
-    {   
-        $Clientes    = Clientes::getInactivos($id);  
+    public function getInactivos(Request $request, $id)
+    {
+        // Rango opcional por fecha de inactivación (?desde=Y-m-d&hasta=Y-m-d); se ignoran fechas mal formadas
+        $esFecha     = function ($f) { return (is_string($f) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $f)) ? $f : null; };
+        $Desde       = $esFecha($request->query('desde'));
+        $Hasta       = $esFecha($request->query('hasta'));
+
+        $Clientes    = Clientes::getInactivos($id, $Desde, $Hasta);
         $Municipios  = Municipios::getMunicipios();  
         $DiasSemana  = DiasSemana::getDiasSemana();  
         $Zonas       = Zonas::getZonas();  
         $Promo       = Usuario::where('id_rol',4)->get(); 
         $Titulo      = "Clientes Inactivos";
         
-        return view('Clientes.ls_Clientes', compact('Clientes','Municipios','DiasSemana','Zonas','Titulo','Promo'));        
+        return view('Clientes.ls_Clientes', compact('Clientes','Municipios','DiasSemana','Zonas','Titulo','Promo','Desde','Hasta'));
     }
 
 

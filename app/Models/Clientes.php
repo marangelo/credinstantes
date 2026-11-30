@@ -125,7 +125,13 @@ class Clientes extends Model
         return $Clientes->get();
     }
 
-    public static function getInactivos($id)
+    /**
+     * Clientes inactivos (todos sus créditos activos cancelados).
+     * $Desde / $Hasta (Y-m-d, opcionales): filtra por la fecha en que el cliente
+     * quedó inactivo = fecha del último abono activo entre sus créditos.
+     * Cada cliente devuelto trae el atributo fecha_inactivo.
+     */
+    public static function getInactivos($id, $Desde = null, $Hasta = null)
     {
         $e = 1;
         $role   = Auth::User()->id_rol;
@@ -158,9 +164,30 @@ class Clientes extends Model
 
         $Clientes = Clientes::whereIn('id_clientes', $clientesIds)->orderBy('id_clientes', 'asc')->whereHas('getCreditos', function ($query) use ($e) {
             $query->whereIn('estado_credito', [4]);
-        })->get(); 
+        })->get();
 
-        
+        // Fecha en que quedó inactivo: último abono activo de sus créditos activos
+        $FechasInactivo = Abono::join('tbl_creditos', 'tbl_creditos.id_creditos', '=', 'tbl_abonoscreditos.id_creditos')
+            ->where('tbl_abonoscreditos.activo', 1)
+            ->where('tbl_creditos.activo', 1)
+            ->whereIn('tbl_creditos.id_clientes', $Clientes->pluck('id_clientes'))
+            ->groupBy('tbl_creditos.id_clientes')
+            ->selectRaw('tbl_creditos.id_clientes, DATE(MAX(tbl_abonoscreditos.fecha_cuota)) as fecha_inactivo')
+            ->pluck('fecha_inactivo', 'id_clientes');
+
+        foreach ($Clientes as $c) {
+            $c->fecha_inactivo = $FechasInactivo[$c->id_clientes] ?? null;
+        }
+
+        if ($Desde || $Hasta) {
+            $Clientes = $Clientes->filter(function ($c) use ($Desde, $Hasta) {
+                if (!$c->fecha_inactivo) return false;
+                if ($Desde && $c->fecha_inactivo < $Desde) return false;
+                if ($Hasta && $c->fecha_inactivo > $Hasta) return false;
+                return true;
+            })->values();
+        }
+
         return $Clientes;
     }
     public static function getMorosos()

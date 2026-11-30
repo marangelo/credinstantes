@@ -19,8 +19,42 @@
 
         $('#id_select_zona').change(function() {
             // Reemplaza el último segmento (/Activos/3 -> /Activos/12); funciona con ids de 2+ dígitos
-            window.location.href = currentPath.replace(/\/[^\/]*$/, '/' + this.value);
+            // y conserva el filtro de fechas (?desde=&hasta=) si lo hay
+            window.location.href = currentPath.replace(/\/[^\/]*$/, '/' + this.value) + window.location.search;
         });
+
+        // Inactivos: filtro por fecha en que el cliente quedó inactivo (se aplica en el servidor)
+        function aplicarFechas(desde, hasta) {
+            var params = [];
+            if (desde) params.push('desde=' + desde);
+            if (hasta) params.push('hasta=' + hasta);
+            window.location.href = currentPath + (params.length ? '?' + params.join('&') : '');
+        }
+        // Mismo datepicker del sistema (tempusdominus), en DD/MM/YYYY; a la URL va en YYYY-MM-DD
+        $('#dt-flt-desde, #dt-flt-hasta').datetimepicker({
+            format: 'DD/MM/YYYY',
+            useCurrent: false,      // no autollenar con hoy al abrir (recargaría la página)
+            maxDate: moment().endOf('day')
+        });
+        function fechaIso(sel) {
+            var m = moment($(sel).val(), 'DD/MM/YYYY', true);
+            return m.isValid() ? m.format('YYYY-MM-DD') : '';
+        }
+        // Primero se elige el rango y luego se aplica con el botón Filtrar
+        $('#fltAplicar').on('click', function () {
+            var desde = fechaIso('#fltDesde');
+            var hasta = fechaIso('#fltHasta');
+            if (!desde || !hasta) {
+                Swal.fire('Rango incompleto', 'Selecciona la fecha "desde" y la fecha "hasta".', 'warning');
+                return;
+            }
+            if (desde > hasta) {
+                Swal.fire('Rango inválido', 'La fecha "desde" no puede ser mayor que "hasta".', 'warning');
+                return;
+            }
+            aplicarFechas(desde, hasta);
+        });
+        $('#fltLimpiar').on('click', function () { aplicarFechas('', ''); });
 
         var tblClientes = $("#tbl_clientes").DataTable({
             "responsive": false,          // en celular cada fila se muestra como tarjeta (clientes.css)
@@ -61,7 +95,7 @@
                 titleAttr: 'Exportar a Excel',
                 className: 'cli-export-btn',
                 title: 'Clientes Inactivos',
-                exportOptions: { columns: [1, 2, 3, 4, 5, 6] } // sin la columna de acciones
+                exportOptions: { columns: [1, 2, 3, 4, 5, 6, 7] } // incluye "Inactivo desde"; sin la columna de acciones
             }] : [ ]),
             columnDefs: [
                 { visible: false, targets: 0 },
