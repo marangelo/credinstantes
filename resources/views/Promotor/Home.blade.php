@@ -125,6 +125,24 @@
             </div>
           </div>
 
+          <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3 bg-primary">
+              <div class="info-box-content">
+                <span class="info-box-text">CLIENTES ACTIVOS</span>
+                <span class="info-box-number"><span id="lblCliActivos"> 0 </span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3 bg-warning">
+              <div class="info-box-content">
+                <span class="info-box-text">CLIENTES VENCIDOS</span>
+                <span class="info-box-number"><span id="lblCliVencidos"> 0 </span></span>
+              </div>
+            </div>
+          </div>
+
           
         </div>
         <div class="card">

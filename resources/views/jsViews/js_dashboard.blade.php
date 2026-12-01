@@ -64,6 +64,8 @@
                 "UTILIDAD_BRUTA"   : money(dataset['INTERESES']),
                 "UTILIDAD_NETA"    : money(dataset['UTIL_NETA']),
                 "CREDITOS_ACTIVOS" : count(dataset['clientes_activos']),
+                "CLIENTES_ACTIVOS" : count(dataset['CLIENTES_ACTIVOS']),
+                "CLIENTES_VENCIDOS": count(dataset['CLIENTES_VENCIDOS']),
                 "SALDO_CARTERA"    : money(dataset['SALDOS_CARTERA']),
                 "MORA_ATRASADA"    : money(dataset['MORA_ATRASADA']),
                 "MORA_VENCIDA"     : money(dataset['MORA_VENCIDA']),
@@ -76,6 +78,8 @@
             setKpi("#lblInteres",        data[0].UTILIDAD_BRUTA);
             setKpi("#lbl_ultil_neta",    data[0].UTILIDAD_NETA);
             setKpi("#lblClientes",       data[0].CREDITOS_ACTIVOS);
+            setKpi("#lblCliActivos",     data[0].CLIENTES_ACTIVOS);
+            setKpi("#lblCliVencidos",    data[0].CLIENTES_VENCIDOS);
             setKpi("#id_saldos_cartera", data[0].SALDO_CARTERA);
             setKpi("#lblMoraAtrasada",   data[0].MORA_ATRASADA);
             setKpi("#lblMoraVencida",    data[0].MORA_VENCIDA);
@@ -216,6 +220,8 @@
                 {"title": "UTILIDAD BRUTA",   "data": "UTILIDAD_BRUTA"},
                 {"title": "UTILIDAD NETA",    "data": "UTILIDAD_NETA"},
                 {"title": "CREDITOS ACTIVOS", "data": "CREDITOS_ACTIVOS"},
+                {"title": "CLIENTES ACTIVOS", "data": "CLIENTES_ACTIVOS"},
+                {"title": "CLIENTES VENCIDOS", "data": "CLIENTES_VENCIDOS"},
                 {"title": "SALDO DE CARTERA", "data": "SALDO_CARTERA"},
                 {"title": "MORA ATRASADA",    "data": "MORA_ATRASADA"},
                 {"title": "MORA VENCIDA",     "data": "MORA_VENCIDA"},

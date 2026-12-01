@@ -308,6 +308,9 @@ class ReportsModels extends Model {
         $ttUtilidadNeta = $ttPagoIntereses - $GastosOperativos ;
 
         // Cobrador: su Recuperación es solo el capital que él mismo registró (no lo que otro cobró en su zona)
+        // Clientes activos / vencidos por separado (US10)
+        $Conteo  = self::ConteoClientes(($Opt > -1) ? [(int) $Opt] : null, $D2);
+
         $Capital = Usuario::EsCobro($role) ? self::CapitalRecuperadoUsuario(Auth::id(), $Opt, $D1, $D2) : $ttPagoCapital;
 
         $array_dashboard = [
@@ -321,6 +324,8 @@ class ReportsModels extends Model {
             "MORA_VENCIDA"      => $MoraVencida,
             "clientes_activos"  => $Clientes->count(),
             "DISPENSA"          => $Dispensa,
+            "CLIENTES_ACTIVOS"  => $Conteo['CLIENTES_ACTIVOS'],
+            "CLIENTES_VENCIDOS" => $Conteo['CLIENTES_VENCIDOS'],
             "label"             => $vLabel,            
             "Data"              => $vData
         ];
@@ -400,6 +405,8 @@ class ReportsModels extends Model {
             "RE_PRESTAMOS"          => $Reloan_count,
             "SALDOS_COLOCADOS"      => $SALDOS_COLOCADOS,
             "LISTA_CLIENTES"        => Clientes::Clientes_promotor($Zona),
+            // Clientes activos / vencidos de la zona elegida o de las zonas del promotor (US11)
+            "CONTEO_CLIENTES"       => self::ConteoClientes(($Zona > 0) ? [(int) $Zona] : UsuarioZona::ZonasPromotor(Auth::User()), $D2),
             'COUNT_REACT'           => number_format($Count_Reactivacion,0),
         ];
 
@@ -561,6 +568,33 @@ class ReportsModels extends Model {
      * Capital recuperado por un usuario: abonos activos que él registró (registrado_por)
      * en la zona y rango indicados. Se usa para la "Recuperación" del cobrador.
      */
+    /**
+     * Número de clientes activos y vencidos al corte $D2 (clientes distintos).
+     * $Zonas: null = todas; array = solo esas zonas.
+     * Activos: crédito al día o en mora (estado 1 o 2). Vencidos: crédito vencido (estado 3).
+     */
+    public static function ConteoClientes($Zonas, $D2)
+    {
+        $ClientesArchivados = ClientesNA::all()->pluck('id_cliente')->toArray();
+
+        $Contar = function (array $Estados) use ($Zonas, $D2, $ClientesArchivados) {
+            return CreditosHistory::where('CREDITO_ACTIVO', 1)
+                ->whereDate('FECHA', '<=', $D2)
+                ->whereIn('ESTADO_CREDITO', $Estados)
+                ->whereNotIn('ID_CLIENTE', $ClientesArchivados)
+                ->when(!is_null($Zonas), function ($q) use ($Zonas) {
+                    $q->whereIn('ID_ZONA', $Zonas);
+                })
+                ->distinct()
+                ->count('ID_CLIENTE');
+        };
+
+        return [
+            'CLIENTES_ACTIVOS'  => $Contar([1, 2]),
+            'CLIENTES_VENCIDOS' => $Contar([3]),
+        ];
+    }
+
     public static function CapitalRecuperadoUsuario($IdUsuario, $Zona, $D1, $D2)
     {
         return (float) Pagos::whereBetween('FECHA_ABONO', [$D1, $D2])
@@ -622,6 +656,9 @@ class ReportsModels extends Model {
         if (Usuario::EsCobro(Auth::User()->id_rol)) {
             $array_dashboard["CAPITAL"] = self::CapitalRecuperadoUsuario(Auth::id(), $Zona, $D1, $D2);
         }
+
+        // Clientes activos / vencidos por separado (US10)
+        $array_dashboard = array_merge($array_dashboard, self::ConteoClientes(($Zona > -1) ? [(int) $Zona] : null, $D2));
 
         $array_dashboard["label"]       = $vLabel;
         $array_dashboard["Data"]        = $vData;

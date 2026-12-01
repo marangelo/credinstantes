@@ -49,6 +49,10 @@
                 $("#lblSaldosColocados").text(SALDOS_COLOCADOS);
                 
 
+                var CONTEO = dataset['CONTEO_CLIENTES'] || {};
+                $("#lblCliActivos").text(numeral(isValue(CONTEO['CLIENTES_ACTIVOS'],0,true)).format('0,0'));
+                $("#lblCliVencidos").text(numeral(isValue(CONTEO['CLIENTES_VENCIDOS'],0,true)).format('0,0'));
+
                 var COUNT_REACT = dataset['COUNT_REACT'];
                 $("#lblCountReact").text(COUNT_REACT);
                 

@@ -12,6 +12,8 @@
     'util_bruta'    => ['id' => 'lblInteres',        'label' => 'Utilidad bruta',   'tone' => 'util-bruta', 'icon' => 'fa-chart-line',       'currency' => true],
     'util_neta'     => ['id' => 'lbl_ultil_neta',    'label' => 'Utilidad neta',    'tone' => 'ingreso', 'icon' => 'fa-piggy-bank',       'currency' => true],
     'creditos'      => ['id' => 'lblClientes',       'label' => 'Créditos activos', 'tone' => 'creditos', 'icon' => 'fa-users',            'currency' => false],
+    'cli_activos'   => ['id' => 'lblCliActivos',     'label' => 'Clientes activos',   'tone' => 'creditos', 'icon' => 'fa-user-check', 'currency' => false],
+    'cli_vencidos'  => ['id' => 'lblCliVencidos',    'label' => 'Clientes vencidos',  'tone' => 'mora-vencida', 'icon' => 'fa-user-clock', 'currency' => false],
     'saldo_cartera' => ['id' => 'id_saldos_cartera', 'label' => 'Saldo de cartera', 'tone' => 'saldo', 'icon' => 'fa-wallet',           'currency' => true],
     'saldo_capital' => ['id' => 'lbl_saldo_capital', 'label' => 'Saldo capital',    'tone' => 'saldo', 'icon' => 'fa-university',       'currency' => true],
     'mora_atrasada' => ['id' => 'lblMoraAtrasada',   'label' => 'Mora atrasada',    'tone' => 'mora-atrasada', 'icon' => 'fa-clock',            'currency' => true],
@@ -22,10 +24,10 @@
   // Qué ve cada rol, agrupado por tema (mismo contenido que antes, ahora con jerarquía).
   $grupos_por_rol = [
     1 => ['Resultados' => ['ingreso', 'capital', 'util_bruta', 'util_neta'],
-          'Cartera'    => ['creditos', 'saldo_cartera', 'saldo_capital'],
+          'Cartera'    => ['creditos', 'cli_activos', 'cli_vencidos', 'saldo_cartera', 'saldo_capital'],
           'Riesgo'     => ['mora_atrasada', 'mora_vencida', 'dispensa']],
     2 => ['Cobranza'   => ['recuperacion'],
-          'Cartera'    => ['creditos', 'saldo_cartera'],
+          'Cartera'    => ['creditos', 'cli_activos', 'cli_vencidos', 'saldo_cartera'],
           'Riesgo'     => ['mora_atrasada', 'mora_vencida']],
     3 => ['Resultados' => ['ingreso'],
           'Cartera'    => ['creditos', 'saldo_cartera'],
@@ -34,6 +36,7 @@
           'Cartera'    => ['creditos', 'saldo_cartera'],
           'Riesgo'     => ['mora_atrasada', 'mora_vencida', 'dispensa']],
   ];
+  $grupos_por_rol[6] = $grupos_por_rol[2];   // Rotativo: mismos indicadores que el cobrador
   $grupos = $grupos_por_rol[(int) Session::get('rol')] ?? [];
 @endphp
 
