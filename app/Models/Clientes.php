@@ -109,8 +109,11 @@ class Clientes extends Model
             $query->whereIn('estado_credito', [1,2,3]);
         });
 
-        if ($Role==2) {
-            $Clientes->where('id_zona',$IdZona);
+        // Cobrador: su zona. Rotativo: la ruta elegida si la cubre, o todas sus rutas.
+        $ZonasCobro = Usuario::ZonasCobro(Auth::User());
+
+        if (!is_null($ZonasCobro)) {
+            $Clientes->whereIn('id_zona', in_array((int) $Id, $ZonasCobro, true) ? [(int) $Id] : $ZonasCobro);
         }else{
             if ($Id > 0) {
                 $Clientes->where('id_zona',$Id);
@@ -151,11 +154,12 @@ class Clientes extends Model
         ->havingRaw("GROUP_CONCAT(tbl_creditos.estado_credito) NOT LIKE '%2%'")
         ->havingRaw("GROUP_CONCAT(tbl_creditos.estado_credito) NOT LIKE '%3%'");
         
-        if ($role === 2) {
-            $id = Auth::User()->id_zona;
-        }
-    
-        if ($id > 0) {
+        // Cobrador: su zona. Rotativo: la ruta elegida si la cubre, o todas sus rutas.
+        $ZonasCobro = Usuario::ZonasCobro(Auth::User());
+
+        if (!is_null($ZonasCobro)) {
+            $Clientes_Inactivos->whereIn('tbl_clientes.id_zona', in_array((int) $id, $ZonasCobro, true) ? [(int) $id] : $ZonasCobro);
+        } elseif ($id > 0) {
             $Clientes_Inactivos->where('tbl_clientes.id_zona', $id);
         }
     

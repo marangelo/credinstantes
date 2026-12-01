@@ -74,9 +74,9 @@ class NotificacionVisita extends Model
             $Obj->where('n.id_usuario', $request->input('IdUser'));
         }
 
-        // Administrador, caja y supervisor ven todas las zonas; el resto solo la suya
+        // Administrador, caja y supervisor ven todas las zonas; el resto solo las suyas (el Rotativo, todas sus rutas)
         if (!in_array(Auth::User()->id_rol, [1, 3, 5])) {
-            $Obj->where('c.id_zona', Auth::User()->id_zona);
+            $Obj->whereIn('c.id_zona', Usuario::ZonasCobro() ?? [Auth::User()->id_zona]);
         }
 
         return self::Formato($Obj->get());

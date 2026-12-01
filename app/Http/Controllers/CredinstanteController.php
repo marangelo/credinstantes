@@ -425,7 +425,7 @@ class CredinstanteController extends Controller
     public function MetricasPromotor()
     {         
         $Titulo = "Promotor";
-        $Promo  = Usuario::WhereIn('id_rol',[1,2,4])->where('activo','S')->whereNotIn('id',[32])->get();  
+        $Promo  = Usuario::WhereIn('id_rol',[1,2,4,6])->where('activo','S')->whereNotIn('id',[32])->get();  
         
         return view('Promotor.Metricas',compact('Titulo','Promo'));
 

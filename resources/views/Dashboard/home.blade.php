@@ -50,13 +50,20 @@
         </div>
       </header>
 
-      @if (in_array(Session::get('rol'), [1, 2, 3, 5]))
+      @if (in_array(Session::get('rol'), [1, 2, 3, 5, 6]))
       <form class="dash-filters" id="dashFilters" role="search" aria-label="Filtros de indicadores" onsubmit="return false;">
         <div class="form-group">
           <label for="IdFilterByZone">Zona</label>
           <select class="form-control" id="IdFilterByZone" name="IdZona">
+            @php
+              // Rotativo: indicadores por una de sus rutas (sin "Todas las zonas")
+              $esRotativo  = (int) Session::get('rol') === \App\Models\Usuario::ROL_ROTATIVO;
+              $zonasFiltro = $esRotativo ? $Zonas->whereIn('id_zona', \App\Models\Usuario::ZonasCobro()) : $Zonas;
+            @endphp
+            @unless ($esRotativo)
             <option value="-1" selected>Todas las zonas</option>
-            @foreach ($Zonas as $z)
+            @endunless
+            @foreach ($zonasFiltro as $z)
               <option value="{{ $z->id_zona }}">{{ strtoupper($z->nombre_zona) }}</option>
             @endforeach
           </select>

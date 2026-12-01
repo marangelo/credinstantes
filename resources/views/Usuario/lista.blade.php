@@ -54,7 +54,14 @@
                 <span class="us-name">{{ $nombre }}</span>
               </td>
               <td class="c-email">{{ strtolower($u->email) }}</td>
-              @php $zonaUs = strtoupper($u->Zona->nombre_zona ?? ''); @endphp
+              @php
+                $zonaUs = strtoupper($u->Zona->nombre_zona ?? '');
+                // Rotativo: muestra todas las rutas que cubre
+                if ((int) $u->id_rol === \App\Models\Usuario::ROL_ROTATIVO) {
+                  $rutas  = $u->ZonasPromotor->pluck('id_zona')->all();
+                  $zonaUs = strtoupper($Zonas->whereIn('id_zona', $rutas)->pluck('nombre_zona')->implode(', '));
+                }
+              @endphp
               <td class="c-rol" data-zona="{{ $zonaUs ? ' · ' . $zonaUs : '' }}">{{ ucfirst(mb_strtolower($u->RolName->descripcion ?? '')) }}</td>
               <td class="c-zona">{{ $zonaUs }}</td>
               <td class="c-fecha" data-order="{{ $u->created_at }}">{{ Date::parse($u->created_at)->format('d M Y') }}</td>
@@ -145,7 +152,7 @@
 
           @if (in_array(Session::get('rol'), [1]))
             <div class="us-field" id="div_zonas_promotor" style="display:none">
-              <label for="sclZonasPromotor">Zonas del Promotor</label>
+              <label for="sclZonasPromotor" id="lbl_zonas_multi">Zonas del Promotor</label>
               <select class="form-control select2" id="sclZonasPromotor" multiple="multiple" data-placeholder="Seleccione zonas" style="width: 100%;">
                 @foreach ($Zonas as $z)
                   <option value="{{ $z->id_zona }}">{{ strtoupper($z->nombre_zona) }}</option>

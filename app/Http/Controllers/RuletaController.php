@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 class RuletaController extends Controller
 {
     // 1 = Administrador, 4 = Promotor
-    const ROLES_PERMITIDOS = [1, 2];
+    const ROLES_PERMITIDOS = [1, 2, 6]; // admin, cobrador y rotativo
 
     public function __construct()
     {

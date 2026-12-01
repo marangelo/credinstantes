@@ -30,6 +30,7 @@ class LoginController extends Controller
             break;
 
             case '2':
+            case '6': // Rotativo: mismo inicio que el cobrador
                 return 'Activos/0';
             break;
 

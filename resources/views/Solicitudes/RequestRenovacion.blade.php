@@ -42,7 +42,7 @@
     'volver_texto'        => 'Renovaciones',
     'puede_editar'        => true,
     'fecha_bloqueada'     => false,
-    'dia_bloqueado'       => in_array($rol, [2, 4, 5]),
+    'dia_bloqueado'       => in_array($rol, [2, 4, 5, 6]),
     'respaldo_editable'   => $rol == 1,
     'ver_intereses'       => $rol == 1,
     'ver_int_cuota'       => $rol == 1,

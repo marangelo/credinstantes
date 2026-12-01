@@ -28,6 +28,7 @@ class RedirectIfAuthenticated
                 break;
     
                 case '2':
+                case '6':
                     return redirect(RouteServiceProvider::HOME);
                 break;
     

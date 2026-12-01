@@ -20,8 +20,11 @@
   $tonos = [1 => 'success', 2 => 'danger', 3 => 'warning', 4 => 'neutral'];
 
   $verAcciones = $esActivos ? in_array($rol, [1, 3, 5]) : $rol === 1;
-  $verFiltros  = in_array($rol, [1, 2, 3, 5]);   // igual que antes: en Activos e Inactivos
-  $verZonas    = in_array($rol, [1, 3, 5]);
+  $verFiltros  = in_array($rol, [1, 2, 3, 5, 6]);   // igual que antes: en Activos e Inactivos
+  $esRotativo  = $rol === \App\Models\Usuario::ROL_ROTATIVO;
+  $verZonas    = in_array($rol, [1, 3, 5]) || $esRotativo;
+  // Rotativo: el filtro solo ofrece las rutas que cubre
+  $zonasFiltro = $esRotativo ? $Zonas->whereIn('id_zona', \App\Models\Usuario::ZonasCobro()) : $Zonas;
   $verNuevo    = $esActivos && in_array($rol, [1, 3, 5]);
 @endphp
 
@@ -56,8 +59,8 @@
           <div class="cli-zone">
             <label for="id_select_zona" class="cli-sr-only">Zona</label>
             <select class="form-control" id="id_select_zona" name="IdZona">
-              <option value="0" {{ $zonaActual === '0' ? 'selected' : '' }}>Todas las zonas</option>
-              @foreach ($Zonas as $z)
+              <option value="0" {{ $zonaActual === '0' ? 'selected' : '' }}>{{ $esRotativo ? 'Todas mis rutas' : 'Todas las zonas' }}</option>
+              @foreach ($zonasFiltro as $z)
                 <option value="{{ $z->id_zona }}" {{ $zonaActual === (string) $z->id_zona ? 'selected' : '' }}>{{ strtoupper($z->nombre_zona) }}</option>
               @endforeach
             </select>

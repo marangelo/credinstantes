@@ -77,7 +77,7 @@
       <!-- Sidebar Menu -->
       <nav class="mt-2">
         <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-        @if (in_array(Session::get('rol'), [1, 2, 3, 5]))
+        @if (in_array(Session::get('rol'), [1, 2, 3, 5, 6]))
         
           <li class="nav-item">
             <a href="{{ route('Dashboard')}}" class="nav-link">
@@ -94,7 +94,7 @@
                   <p>Clientes<i class="fas fa-angle-left right"></i></p>
               </a>
               <ul class="nav nav-treeview">
-                @if (in_array(Session::get('rol'), [2]))
+                @if (in_array(Session::get('rol'), [2, 6]))
                 <li class="nav-item">
                   <a href="{{route('ViewDesembolsados')}}" class="nav-link {{ (request()->is('ViewDesembolsados')) ? 'active' : '' }}" >
                     <i class="fas fa-user nav-icon"></i><p>Des. Gestor</p>
@@ -121,7 +121,7 @@
                   </a>
                 </li>
                 @endif
-                @if( Session::get('rol') == '2')
+                @if (in_array(Session::get('rol'), [2, 6]))
                 <li class="nav-item">
                     <a href="{{ route('RecuperacionCobro')}}" class="nav-link {{ (request()->is('RecuperacionCobro')) ? 'active' : '' }} ">
                         <i class="fas fa-user nav-icon"></i>

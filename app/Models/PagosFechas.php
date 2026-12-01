@@ -147,8 +147,9 @@ class PagosFechas extends Model {
         $Mora = PagosFechas::whereIn('ID_CREDITO', $Creditos)->whereDate('FECHA_PAGO', '<=', $fechaActual);
         //$Mora = PagosFechas::whereIn('ID_CREDITO', $Creditos)->whereBetween('FECHA_PAGO', [$D1, $D2]);
 
-        if ($role === 2) {
-            $Zona = Auth::User()->id_zona;
+        // Cobrador / Rotativo: solo una zona que cubra
+        if (Usuario::EsCobro($role)) {
+            $Zona = Usuario::ZonaCobro($Zona);
         }
 
         if ($Zona > -1) {

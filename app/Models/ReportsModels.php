@@ -144,7 +144,7 @@ class ReportsModels extends Model {
         $ByCaja  = Usuario::where('id_rol', 3)->where('activo', 'S')->pluck('id')->first();
 
 
-        $Obj =  Pagos::whereBetween('FECHA_ABONO', [$dtIni, $dtEnd])->whereIn('registrado_por', [$Cobra,$ByAdmin,$ByCaja])->Where('id_zona',$id_zona);   
+        $Obj =  Pagos::whereBetween('FECHA_ABONO', [$dtIni, $dtEnd])->whereIn('registrado_por', [$Cobra,$ByAdmin,$ByCaja])->whereIn('id_zona', Usuario::ZonasCobro() ?? [$id_zona]);   
 
         
         $pago_intereses = $Obj->sum( 'INTERES' );       
@@ -263,15 +263,17 @@ class ReportsModels extends Model {
 
         $role   = Auth::User()->id_rol;
 
+        // Cobrador / Rotativo: todos los indicadores salen de una zona que cubra
+        if (Usuario::EsCobro($role)) {
+            $Opt = Usuario::ZonaCobro($Opt);
+        }
+
         $MoraAtrasada = PagosFechas::getMora($Opt,'atrasada',$D1, $D2);
         $MoraVencida  = PagosFechas::getMora($Opt,'vencida',$D1, $D2);
 
         $Dispensa     = Abono::Dispensa($D1, $D2, $Opt);
 
 
-        if ($role == 2) {
-            $Opt = Auth::User()->id_zona;
-        }
     
         $Dias = Pagos::selectRaw('DAY(FECHA_ABONO) as dy, SUM((CASE WHEN FECHA_ABONO <= "2024-03-16" THEN CAPITAL ELSE CAPITAL END) + INTERES) as total, 
                                     SUM((CASE WHEN FECHA_ABONO <= "2024-03-16" THEN CAPITAL ELSE CAPITAL END)) CAPITAL, SUM(INTERES) INTERES')
@@ -306,7 +308,7 @@ class ReportsModels extends Model {
         $ttUtilidadNeta = $ttPagoIntereses - $GastosOperativos ;
 
         // Cobrador: su Recuperación es solo el capital que él mismo registró (no lo que otro cobró en su zona)
-        $Capital = ($role == 2) ? self::CapitalRecuperadoUsuario(Auth::id(), $Opt, $D1, $D2) : $ttPagoCapital;
+        $Capital = Usuario::EsCobro($role) ? self::CapitalRecuperadoUsuario(Auth::id(), $Opt, $D1, $D2) : $ttPagoCapital;
 
         $array_dashboard = [
             "INGRESO"           => $ttCuotaCobrada,
@@ -580,8 +582,8 @@ class ReportsModels extends Model {
         $array_dashboard    = [];
 
 
-        if (Auth::User()->id_rol == 2) {
-            $Zona = Auth::User()->id_zona;
+        if (Usuario::EsCobro(Auth::User()->id_rol)) {
+            $Zona = Usuario::ZonaCobro($Zona);
         }
 
         $array_dashboard = [
@@ -617,7 +619,7 @@ class ReportsModels extends Model {
         }
 
         // Cobrador: la foto histórica guarda el capital de toda la zona; se reemplaza por lo que él registró
-        if (Auth::User()->id_rol == 2) {
+        if (Usuario::EsCobro(Auth::User()->id_rol)) {
             $array_dashboard["CAPITAL"] = self::CapitalRecuperadoUsuario(Auth::id(), $Zona, $D1, $D2);
         }
 

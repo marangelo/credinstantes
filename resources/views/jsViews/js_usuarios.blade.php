@@ -36,9 +36,13 @@
 
     $('#sclZonasPromotor').select2({ theme: 'bootstrap4', dropdownParent: $('#modal_xl_add_user') });
 
-    // Rol 4 = Promotor: se muestra el selector de zonas del promotor (aparte de su Zona)
+    // Rol 4 = Promotor (zonas aparte de su Zona) y rol 6 = Rotativo (una o varias rutas;
+    // su zona principal es la primera ruta, por eso se oculta el selector de Zona)
     function ToggleZonas() {
-        $("#div_zonas_promotor").toggle($("#sclPrivi").val() == 4);
+        var Rol = $("#sclPrivi").val();
+        $("#div_zonas_promotor").toggle(Rol == 4 || Rol == 6);
+        $("#lbl_zonas_multi").text(Rol == 6 ? 'Rutas que cubre el Rotativo' : 'Zonas del Promotor');
+        $("#sclZona").closest('.us-field').toggle(Rol != 6);
     }
 
     $("#sclPrivi").on('change', ToggleZonas);
@@ -156,9 +160,14 @@
             Contrasena  : isValue(Pass01, 'N/D', true),
             Estado      : isValue(Estado, 'N/D', true),
             Commit      : isValue(Commit, 'N/D', true),
-            Zonas       : (Permiso == 4) ? Zonas : [],
-            _token      : "{{ csrf_token() }}" 
+            Zonas       : (Permiso == 4 || Permiso == 6) ? Zonas : [],
+            _token      : "{{ csrf_token() }}"
         };
+
+        if (Permiso == 6 && Zonas.length === 0) {
+            Swal.fire("Oops", "Asigne al menos una ruta al usuario Rotativo.", "error");
+            return;
+        }
 
         const claveEncontrada = Object.keys(Formulario).find((clave) => Formulario[clave] === 'N/D');
 

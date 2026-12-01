@@ -64,7 +64,7 @@ class Arqueo extends Model {
     // Usuarios a los que se les puede abrir un arqueo (todos los activos menos promotores)
     public static function UsuariosArqueo()
     {
-        return Usuario::with('RolName')->where('activo', 'S')->whereIn('id_rol', [1, 2, 3, 5])
+        return Usuario::with('RolName')->where('activo', 'S')->whereIn('id_rol', [1, 2, 3, 5, Usuario::ROL_ROTATIVO])
             ->orderBy('nombre')->get();
     }
 

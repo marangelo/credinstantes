@@ -14,6 +14,7 @@ use App\Models\ClientesReferencias;
 use App\Models\Departamentos;
 use App\Models\ClientesFiador;
 use App\Models\UsuarioZona;
+use App\Models\Usuario;
 
 class ControllerCatalogoClientes extends Controller
 {
@@ -37,7 +38,8 @@ class ControllerCatalogoClientes extends Controller
                 $Clientes = Clientes::getInactivos(0);  
         // OTROS ROLES
             }else{
-                $Clientes = Clientes::whereIn('activo', [1])->where('id_zona', $ZonaUser)->get();            
+                // Rotativo: clientes de todas sus rutas
+                $Clientes = Clientes::whereIn('activo', [1])->whereIn('id_zona', Usuario::ZonasCobro($User) ?? [$ZonaUser])->get();
             
         }
 
