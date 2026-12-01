@@ -876,6 +876,9 @@
         $("#lbl_mdl_id_credito").html(id);
         $('#modal-historico').modal('show');
         var IdCredito = $("#lbl_mdl_id_credito").text();
+        $("#btn_print_plan_pago").off('click').on('click', function () {
+            window.open("{{ url('PrintPlanPago') }}/" + IdCredito, '_blank', 'noopener');
+        });
 
         $.get( "../getHistoricoAbono/" + IdCredito, function( data ) {
 

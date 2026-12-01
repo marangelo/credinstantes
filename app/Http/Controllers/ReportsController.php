@@ -200,4 +200,20 @@ class ReportsController extends Controller
         return $pdf->download('Historico de Pagos - ' . $Nombre . '.pdf');
     }
 
+    // Plan de pago del crédito en PDF (solo administrador), desde el Perfil del cliente
+    public function PrintPlanPago($IdCredito)
+    {
+        if (Auth::User()->id_rol != 1) {
+            abort(403, 'Solo el administrador puede imprimir el plan de pago.');
+        }
+
+        $Credito    = Credito::findOrFail($IdCredito);
+        $Plan       = PagosFechas::PlanPago($Credito);
+
+        $Nombre = strtoupper($Credito->Clientes->nombre . ' ' . $Credito->Clientes->apellidos) . ' - ' . date('Y-m-d');
+
+        $pdf = \PDF::loadView('HistorialPagos.PlanPago', compact('Credito', 'Plan'));
+        return $pdf->stream('Plan de Pago - ' . $Nombre . '.pdf');
+    }
+
 }

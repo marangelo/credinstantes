@@ -479,6 +479,9 @@
         </div>
       </div>
       <div class="modal-footer">
+        @if (Session::get('rol') == 1)
+          <button type="button" class="pf-btn" id="btn_print_plan_pago"><i class="fas fa-print"></i> Imprimir plan</button>
+        @endif
         <button type="button" class="pf-btn" data-dismiss="modal">Cerrar</button>
       </div>
     </div>

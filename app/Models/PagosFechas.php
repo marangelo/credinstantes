@@ -30,6 +30,61 @@ class PagosFechas extends Model {
         return $Array;
     }
 
+    /**
+     * Plan de pagos para el PDF: cuotas programadas con su capital, interés,
+     * saldo programado y estado (según view_fecha_pagos).
+     */
+    public static function PlanPago(Credito $Credito)
+    {
+        $Cuotas   = PagosFechas::where('ID_CREDITO', $Credito->id_creditos)->orderBy('NUM_PAGO')->get();
+        $Cuota    = (float) $Credito->cuota;
+        $Interes  = (float) $Credito->intereses_por_cuota;
+        $Saldo    = (float) $Credito->total;
+        $Hoy      = now()->startOfDay();
+
+        $Filas    = [];
+        $Pagado   = 0;
+        $Pendiente = 0;
+
+        foreach ($Cuotas as $c) {
+            $Saldo      = max(0, $Saldo - $Cuota);
+            $Falta      = max(0, (float) $c->SALDO_PENDIENTE);
+            $Abonado    = max(0, $Cuota - $Falta);
+            $Fecha      = \Date::parse($c->FECHA_PAGO);
+
+            if ($Falta <= 0) {
+                $Estado = 'PAGADA';
+            } elseif ($Fecha->lt($Hoy)) {
+                $Estado = 'VENCIDA';
+            } elseif ($Abonado > 0) {
+                $Estado = 'PARCIAL';
+            } else {
+                $Estado = 'PENDIENTE';
+            }
+
+            $Pagado    += $Abonado;
+            $Pendiente += $Falta;
+
+            $Filas[] = [
+                'NUM_PAGO' => $c->NUM_PAGO,
+                'FECHA'    => $Fecha->format('d/m/Y'),
+                'PAGADO_EL'=> is_null($c->FECHA_ABONO) ? '—' : \Date::parse($c->FECHA_ABONO)->format('d/m/Y'),
+                'CUOTA'    => $Cuota,
+                'CAPITAL'  => $Cuota - $Interes,
+                'INTERES'  => $Interes,
+                'SALDO'    => $Saldo,
+                'ABONADO'  => $Abonado,
+                'ESTADO'   => $Estado,
+            ];
+        }
+
+        return [
+            'Filas'     => $Filas,
+            'Pagado'    => $Pagado,
+            'Pendiente' => $Pendiente,
+        ];
+    }
+
     public static function Pagos($IdCredito)
     {  
         $Abonos = PagosFechas::where('ID_CREDITO',$IdCredito)->get();

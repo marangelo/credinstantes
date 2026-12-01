@@ -203,6 +203,7 @@ Route::post('getHistorialPagos', 'ReportsController@getHistorialPagos')->name('g
 Route::get('getCreditos/{ID}', 'ReportsController@getCreditos')->name('getCreditos');
 Route::get('CreditoPrint/{ID}', 'ReportsController@CreditoPrint')->name('CreditoPrint');
 Route::get('PrintViewPDF/{ID}', 'ReportsController@PrintViewPDF')->name('PrintViewPDF');
+Route::get('PrintPlanPago/{ID}', 'ReportsController@PrintPlanPago')->name('PrintPlanPago');
 
 
 Route::get('Prospectos', 'ProspectosController@ProspectosView')->name('Prospectos');
