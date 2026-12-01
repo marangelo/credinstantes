@@ -24,10 +24,10 @@
   // Qué ve cada rol, agrupado por tema (mismo contenido que antes, ahora con jerarquía).
   $grupos_por_rol = [
     1 => ['Resultados' => ['ingreso', 'capital', 'util_bruta', 'util_neta'],
-          'Cartera'    => ['creditos', 'cli_activos', 'cli_vencidos', 'saldo_cartera', 'saldo_capital'],
+          'Cartera'    => ['creditos', 'cli_vencidos', 'saldo_cartera', 'saldo_capital'],
           'Riesgo'     => ['mora_atrasada', 'mora_vencida', 'dispensa']],
     2 => ['Cobranza'   => ['recuperacion'],
-          'Cartera'    => ['creditos', 'cli_activos', 'cli_vencidos', 'saldo_cartera'],
+          'Cartera'    => ['creditos', 'cli_vencidos', 'saldo_cartera'],
           'Riesgo'     => ['mora_atrasada', 'mora_vencida']],
     3 => ['Resultados' => ['ingreso'],
           'Cartera'    => ['creditos', 'saldo_cartera'],
