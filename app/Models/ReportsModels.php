@@ -140,11 +140,9 @@ class ReportsModels extends Model {
         
         $pago_capital = 0 ;
 
-        $ByAdmin = Usuario::where('id_rol', 1)->where('activo', 'S')->pluck('id')->first();
-        $ByCaja  = Usuario::where('id_rol', 3)->where('activo', 'S')->pluck('id')->first();
-
-
-        $Obj =  Pagos::whereBetween('FECHA_ABONO', [$dtIni, $dtEnd])->whereIn('registrado_por', [$Cobra,$ByAdmin,$ByCaja])->whereIn('id_zona', Usuario::ZonasCobro() ?? [$id_zona]);   
+        // Cobrador y Rotativo: solo los pagos activos que el propio usuario registró
+        // (no los del admin ni caja; los revertidos no cuentan)
+        $Obj =  Pagos::whereBetween('FECHA_ABONO', [$dtIni, $dtEnd])->where('activo', 1)->where('registrado_por', $Cobra)->whereIn('id_zona', Usuario::ZonasCobro() ?? [$id_zona]);
 
         
         $pago_intereses = $Obj->sum( 'INTERES' );       
