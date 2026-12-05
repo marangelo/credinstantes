@@ -63,16 +63,15 @@
         <td>FECHA DE VENCIMIENTO : <strong>{{ \Date::parse($Credito->fecha_ultimo_abono)->format('D, M d, Y')}}</strong></td>
     </tr>
     <tr>
-        <td>INTERES A PAGAR: <strong>C$  {{ number_format(( $Credito->numero_cuotas * $Credito->intereses_por_cuota ),2) }}</strong></td>
+        <td></td>
         <td>TOTAL A PAGAR: <strong>C$  {{ number_format($Credito->total,2) }}</strong></td>
     </tr>
 </table>
 
 <table class="line-items-container plan-table">
     <colgroup>
-        <col style="width:6%"><col style="width:12%"><col style="width:12%">
-        <col style="width:11%"><col style="width:11%"><col style="width:10%">
-        <col style="width:12%"><col style="width:11%"><col style="width:15%">
+        <col style="width:10%"><col style="width:18%"><col style="width:18%">
+        <col style="width:18%"><col style="width:18%"><col style="width:18%">
     </colgroup>
     <thead>
         <tr>
@@ -80,9 +79,6 @@
             <th class="izq">FECHA CUOTA</th>
             <th class="izq">FECHA PAGO</th>
             <th>CUOTA C$</th>
-            <th>CAPITAL C$</th>
-            <th>INTERES C$</th>
-            <th>SALDO C$</th>
             <th>ABONADO C$</th>
             <th>ESTADO</th>
         </tr>
@@ -94,9 +90,6 @@
             <td class="izq">{{ $f['FECHA'] }}</td>
             <td class="izq">{{ $f['PAGADO_EL'] }}</td>
             <td>{{ number_format($f['CUOTA'],2) }}</td>
-            <td>{{ number_format($f['CAPITAL'],2) }}</td>
-            <td>{{ number_format($f['INTERES'],2) }}</td>
-            <td>{{ number_format($f['SALDO'],2) }}</td>
             <td>{{ number_format($f['ABONADO'],2) }}</td>
             <td><span class="estado estado-{{ strtolower($f['ESTADO']) }}">{{ $f['ESTADO'] }}</span></td>
         </tr>
