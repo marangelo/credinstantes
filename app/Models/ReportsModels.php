@@ -635,7 +635,19 @@ class ReportsModels extends Model {
 
         $GastosOperativos = GastosOperaciones::whereBetween('fecha_gasto', [$D1, $D2])->where('activo', 1)->sum('monto');
 
-        // Pagos: lo que registró el usuario
+        // Fecha pasada con foto por usuario (Zona_id NULL): los pagos se toman congelados de esa noche
+        $Foto = $EsHoy ? null : MetricasHistory::whereDate('Fecha', $Fecha)->whereNull('Zona_id')
+                    ->where('id_usuario', $Usuario->id)->first();
+
+        if (!$EsHoy && MetricasHistory::whereDate('Fecha', $Fecha)->whereNotNull('id_usuario')->exists()) {
+            // Esa noche ya guardaba usuarios: si este no tiene fila, no registró pagos en el mes
+            $Capital   = (float) ($Foto->CAPITAL ?? 0);
+            $Intereses = (float) ($Foto->INTERESES ?? 0);
+        } else {
+            $Capital = null;
+        }
+
+        // Pagos: lo que registró el usuario (la gráfica por día siempre sale de los abonos)
         $Dias = Pagos::selectRaw('DAY(FECHA_ABONO) as dy, SUM(CAPITAL + INTERES) as total, SUM(CAPITAL) CAPITAL, SUM(INTERES) INTERES')
                 ->whereBetween('FECHA_ABONO', [$D1, $D2])
                 ->where('activo', 1)
@@ -643,12 +655,18 @@ class ReportsModels extends Model {
                 ->groupByRaw('DAY(FECHA_ABONO)')
                 ->get();
 
-        $vLabel = []; $vData = []; $Capital = 0; $Intereses = 0;
+        $vLabel = []; $vData = []; $CapitalVivo = 0; $InteresesVivo = 0;
         foreach ($Dias as $dia) {
-            $vLabel[]   = 'D' . $dia->dy;
-            $vData[]    = $dia->total;
-            $Capital   += $dia->CAPITAL;
-            $Intereses += $dia->INTERES;
+            $vLabel[]       = 'D' . $dia->dy;
+            $vData[]        = $dia->total;
+            $CapitalVivo   += $dia->CAPITAL;
+            $InteresesVivo += $dia->INTERES;
+        }
+
+        // Sin foto por usuario (hoy, o fechas anteriores al cambio): cálculo en vivo
+        if (is_null($Capital)) {
+            $Capital   = $CapitalVivo;
+            $Intereses = $InteresesVivo;
         }
 
         return array_merge($array_dashboard, [

@@ -216,7 +216,40 @@ class CalcularMetricas extends Command
 
         //Borra las metricas de MetricasHistory para el Fecha que contiene $dtNow
         MetricasHistory::where('Fecha', $dtNow)->delete();
-        MetricasHistory::insert($array_to_insert);        
+        MetricasHistory::insert($array_to_insert);
+
+        // FOTO POR USUARIO: pagos activos del mes hasta hoy agrupados por quien los registró.
+        // Zona_id queda NULL para que las consultas por zona (where Zona_id = X) no las tomen.
+        $GastosMes = GastosOperaciones::whereBetween('fecha_gasto', [$D1, $D2])->where('activo', 1)->sum('monto');
+
+        $PorUsuario = Pagos::selectRaw('registrado_por, SUM(CAPITAL) CAPITAL, SUM(INTERES) INTERES')
+                ->whereBetween('FECHA_ABONO', [$D1, $D2])
+                ->where('activo', 1)
+                ->whereNotNull('registrado_por')
+                ->groupBy('registrado_por')
+                ->get()
+                ->map(function ($u) use ($dtNow, $Id_Rol, $GastosMes) {
+                    return [
+                        'Zona_id'          => null,
+                        'id_usuario'       => $u->registrado_por,
+                        'rol_id'           => $Id_Rol,
+                        'Fecha'            => $dtNow,
+                        'INGRESO'          => $u->CAPITAL + $u->INTERES,
+                        'CAPITAL'          => $u->CAPITAL,
+                        'INTERESES'        => $u->INTERES,
+                        'UTIL_NETA'        => $u->INTERES - $GastosMes,
+                        'SALDOS_CARTERA'   => 0,
+                        'SALDOS_CAPITAL'   => 0,
+                        'MORA_ATRASADA'    => 0,
+                        'MORA_VENCIDA'     => 0,
+                        'DISPENSA'         => 0,
+                        'clientes_activos' => 0,
+                    ];
+                })->toArray();
+
+        if ($PorUsuario) {
+            MetricasHistory::insert($PorUsuario);
+        }
         
         // ELIMINA REGISTROS ALMACENADOS DE FECHA Y GUARDADO DE INFORMACION
         Consolidado::where('num_month', date('m'))
