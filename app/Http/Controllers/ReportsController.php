@@ -101,6 +101,12 @@ class ReportsController extends Controller
     public function getDashboard($Opt,Request $request)
     {      
         $Fecha = $request->input('dt_ini');
+        $IdUsr = (int) $request->input('usr', -1);
+
+        // Admin, caja y supervisor: indicadores de un usuario (cobrador y rotativo siguen por zona)
+        if ($IdUsr > 0 && !\App\Models\Usuario::EsCobro(Auth::User()->id_rol)) {
+            return response()->json(ReportsModels::getDashboardUsuario($IdUsr, $Fecha));
+        }
 
         if ($Fecha >= date('Y-m-d')) {
             

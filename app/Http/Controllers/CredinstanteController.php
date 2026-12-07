@@ -40,13 +40,16 @@ class CredinstanteController extends Controller
     public function getDashboard()
     {         
         $IsCalc = DateRecord::Check();
-        $Zonas  = Zonas::getZonas();  
-   
+        $Zonas  = Zonas::getZonas();
+
+        // Filtro por usuario de Indicadores: usuarios activos que registran pagos
+        $Usuarios = Usuario::with('RolName')->where('activo', 'S')->whereIn('id_rol', [1, 2, 3, 5, Usuario::ROL_ROTATIVO])
+            ->orderBy('nombre')->get();
 
         $View = ($IsCalc) ? 'Dashboard.update' : 'Dashboard.home' ;
 
         $Titulo = "Dashboard";
-        return view($View,compact('Titulo','Zonas'));
+        return view($View,compact('Titulo','Zonas','Usuarios'));
         
     }
 

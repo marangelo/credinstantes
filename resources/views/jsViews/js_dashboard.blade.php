@@ -53,10 +53,11 @@
         var dtIni = isValue($("#dtIni").val(), 'N/D', true);
         var dt_Ini_ = moment(dtIni, 'DD/MM/YYYY').format('YYYY-MM-DD');
         var Opt = isValue($("#IdFilterByZone option:selected").val(), -1, true);
+        var Usr = isValue($("#IdFilterByUser option:selected").val(), -1, true);
 
         setLoading(true);
 
-        $.getJSON("getDashboard/" + Opt, { dt_ini: dt_Ini_ }, function (dataset) {
+        $.getJSON("getDashboard/" + Opt, { dt_ini: dt_Ini_, usr: Usr }, function (dataset) {
 
             var data = [{
                 "INGRESO_NETO"     : money(dataset['INGRESO']),

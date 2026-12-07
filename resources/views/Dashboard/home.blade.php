@@ -55,6 +55,7 @@
 
       @if (in_array(Session::get('rol'), [1, 2, 3, 5, 6]))
       <form class="dash-filters" id="dashFilters" role="search" aria-label="Filtros de indicadores" onsubmit="return false;">
+        @if (\App\Models\Usuario::EsCobro(Session::get('rol')))
         <div class="form-group">
           <label for="IdFilterByZone">Zona</label>
           <select class="form-control" id="IdFilterByZone" name="IdZona">
@@ -71,6 +72,18 @@
             @endforeach
           </select>
         </div>
+        @else
+        {{-- Admin, caja y supervisor: indicadores por usuario --}}
+        <div class="form-group">
+          <label for="IdFilterByUser">Usuario</label>
+          <select class="form-control" id="IdFilterByUser" name="IdUsuario">
+            <option value="-1" selected>Todos los usuarios</option>
+            @foreach ($Usuarios ?? [] as $u)
+              <option value="{{ $u->id }}">{{ strtoupper($u->nombre) }} · {{ ucfirst(mb_strtolower($u->RolName->descripcion ?? '')) }}</option>
+            @endforeach
+          </select>
+        </div>
+        @endif
 
         <div class="form-group">
           <label for="dtIni">Fecha de corte</label>

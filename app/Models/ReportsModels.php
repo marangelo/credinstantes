@@ -605,6 +605,62 @@ class ReportsModels extends Model {
             ->sum('CAPITAL');
     }
 
+    /**
+     * Indicadores de un usuario (filtro "Usuario" del admin, caja y supervisor).
+     * - Pagos (Ingreso, Capital, Utilidad bruta, gráfica): abonos activos que él registró, en cualquier zona.
+     * - Cartera y riesgo (créditos, saldos, mora, dispensa): los de sus zonas (cobrador: su zona,
+     *   rotativo: sus rutas sumadas); admin, caja y supervisor no tienen zona propia y ven toda la cartera.
+     * - Utilidad neta: su utilidad bruta menos los gastos operativos del período.
+     */
+    public static function getDashboardUsuario($IdUsuario, $Fecha)
+    {
+        $Usuario = Usuario::findOrFail($IdUsuario);
+        $Zonas   = Usuario::ZonasCobro($Usuario) ?? [-1];
+        $EsHoy   = $Fecha >= date('Y-m-d');
+
+        $D1 = date('Y-m-01', strtotime($Fecha)) . ' 00:00:00';
+        $D2 = $Fecha . ' 23:59:59';
+
+        // Cartera y riesgo: misma fuente que el filtro por zona (en vivo hoy, foto nocturna en fechas pasadas)
+        $Cartera = ['SALDOS_CARTERA', 'SALDOS_CAPITAL', 'MORA_ATRASADA', 'MORA_VENCIDA', 'DISPENSA',
+                    'clientes_activos', 'CLIENTES_ACTIVOS', 'CLIENTES_VENCIDOS'];
+        $array_dashboard = array_fill_keys($Cartera, 0);
+
+        foreach ($Zonas as $Zona) {
+            $PorZona = $EsHoy ? self::getDashboard($Zona, $Fecha) : self::getMetricasHistory($Zona, $Fecha);
+            foreach ($Cartera as $k) {
+                $array_dashboard[$k] += (float) ($PorZona[$k] ?? 0);
+            }
+        }
+
+        $GastosOperativos = GastosOperaciones::whereBetween('fecha_gasto', [$D1, $D2])->where('activo', 1)->sum('monto');
+
+        // Pagos: lo que registró el usuario
+        $Dias = Pagos::selectRaw('DAY(FECHA_ABONO) as dy, SUM(CAPITAL + INTERES) as total, SUM(CAPITAL) CAPITAL, SUM(INTERES) INTERES')
+                ->whereBetween('FECHA_ABONO', [$D1, $D2])
+                ->where('activo', 1)
+                ->where('registrado_por', $Usuario->id)
+                ->groupByRaw('DAY(FECHA_ABONO)')
+                ->get();
+
+        $vLabel = []; $vData = []; $Capital = 0; $Intereses = 0;
+        foreach ($Dias as $dia) {
+            $vLabel[]   = 'D' . $dia->dy;
+            $vData[]    = $dia->total;
+            $Capital   += $dia->CAPITAL;
+            $Intereses += $dia->INTERES;
+        }
+
+        return array_merge($array_dashboard, [
+            "INGRESO"   => $Capital + $Intereses,
+            "CAPITAL"   => $Capital,
+            "INTERESES" => $Intereses,
+            "UTIL_NETA" => $Intereses - $GastosOperativos,
+            "label"     => $vLabel,
+            "Data"      => $vData,
+        ]);
+    }
+
     public static function getMetricasHistory($Zona, $Fecha)
     {
         $D1     = date('Y-m-01', strtotime($Fecha)). ' 00:00:00';
