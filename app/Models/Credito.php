@@ -91,11 +91,12 @@ class Credito extends Model
 
         return CreditosHistory::where('CREDITO_ACTIVO', 1)
                 ->whereDate('FECHA', '<=', $D2)
-                ->whereIn('ESTADO_CREDITO', [1, 2, 3])
+                // Activo = Al día (1) + En mora (2). Los vencidos (3) se cuentan aparte en "Clientes vencidos"
+                ->whereIn('ESTADO_CREDITO', [1, 2])
                 ->whereNotIn('ID_CLIENTE', $ClientesArchivados)
                 ->when($Zona > -1, function ($query) use ($Zona) {
                     $query->where('ID_ZONA', $Zona);
-                })->get();        
+                })->get();
     }
     public static function ClientesRenovados($Zona,$D1, $D2)
     {
