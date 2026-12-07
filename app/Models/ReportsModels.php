@@ -93,15 +93,16 @@ class ReportsModels extends Model {
         $dtIni    = $request->input('dtIni').' 00:00:00';
         $dtEnd    = $request->input('dtEnd').' 23:59:59';
         $IdCln    = $request->input('IdCln');
-        $IdZna    = $request->input('IdZna');
+        $IdUsr    = $request->input('IdUsr');
 
         $Obj =  Pagos::whereBetween('FECHA_ABONO', [$dtIni, $dtEnd])->Where('activo',1);
-    
+
         if ($IdCln > 0) {
             $Obj->Where('id_clientes',$IdCln);
         }
-        if ($IdZna > 0) {
-            $Obj->Where('id_zona',$IdZna);
+        // Usuario que registró el abono (antes se filtraba por zona)
+        if ($IdUsr > 0) {
+            $Obj->Where('registrado_por',$IdUsr);
         }
 
         $Abonos = $Obj->get();

@@ -60,12 +60,13 @@
                     </div>
                   </div>
                   <div class="col-md-3">
-                    <label>Zonas</label>
+                    <label>Usuarios</label>
                     <div class="form-group">
-                      <select class="form-control select2" style="width: 100%;" id="id_select_zona" name="IdZona">
+                      {{-- Filtra por quien registró el abono --}}
+                      <select class="form-control select2" style="width: 100%;" id="id_select_usuario" name="IdUsuario">
                           <option value="-1"  selected="selected">Todos</option>
-                        @foreach ($Zonas as $z)
-                          <option value="{{$z->id_zona}}"> {{strtoupper($z->nombre_zona) }}</option>
+                        @foreach ($Usuarios as $u)
+                          <option value="{{ $u->id }}">{{ strtoupper($u->nombre) }} · {{ ucfirst(mb_strtolower($u->RolName->descripcion ?? '')) }}</option>
                         @endforeach
                       </select>
                       

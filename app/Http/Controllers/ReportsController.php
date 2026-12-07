@@ -52,13 +52,17 @@ class ReportsController extends Controller
     public function Abonos()
     {           
         $Clientes   = Clientes::getClientes(0);  
-        $Zonas      = Zonas::getZonas(); 
+        $Zonas      = Zonas::getZonas();
         $Titulo     = "Ingresos Diarios";
+
+        // Filtro por usuario que registró el abono
+        $Usuarios   = \App\Models\Usuario::with('RolName')->where('activo', 'S')
+                        ->whereIn('id_rol', [1, 2, 3, 5, \App\Models\Usuario::ROL_ROTATIVO])->orderBy('nombre')->get();
 
         $userRole   = Auth::user()->id_rol;
         $isDisabled = ($userRole == 3) ? "disabled" : "" ;
 
-        return view('Reports.Abonos', compact('Clientes','Titulo','Zonas','isDisabled'));
+        return view('Reports.Abonos', compact('Clientes','Titulo','Zonas','Usuarios','isDisabled'));
         
     }
     public function Morosidad()
